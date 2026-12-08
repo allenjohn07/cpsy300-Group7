@@ -9,81 +9,90 @@ export default function PrivacyPage() {
       <h1 className="text-3xl font-bold">Privacy</h1>
 
       <p>
-        This site is run by Group 7 (Allen John, Khujesta Rizayee, Sean) as a student project at SAIT. Run as a
-        business in Alberta, it would be an organization collecting personal information in the course of
-        commercial activity, so Alberta&apos;s Personal Information Protection Act (PIPA) would apply. Canada&apos;s
-        PIPEDA would also apply to the part of that activity that crosses provincial or international lines — for
-        example, sending a review&apos;s comment text to Microsoft&apos;s Azure AI Language service for analysis.
+        This site is run by Group 7 (Allen John, Khujesta Rizayee and Sean Quinn) as a student project at SAIT. Run
+        as a business in Alberta, it would be an organization collecting personal information, so Alberta&apos;s
+        Personal Information Protection Act (PIPA) would apply. Canada&apos;s PIPEDA would also apply to personal
+        information that crosses provincial or national borders, as ours does when it is stored in the United States.
       </p>
 
       <section className="space-y-1">
         <h2 className="text-xl font-semibold">What we collect</h2>
         <p>
-          Sending a review needs no account or sign-in. When you submit one from the{" "}
-          <Link className="underline" href="/recipes">recipe search</Link> page, we collect: the star rating (1–5),
-          the comment you type (optional, up to 500 characters), and which recipe it is for (its id, name and diet).
-          We record the time the review arrived. Our database has a field for a reviewer name, but this version of
-          the site never fills it in, so every review is stored and shown as from &quot;anonymous&quot;. Like any
-          website, the servers that handle your request (the container app and the Azure Function behind it) see
-          your IP address and basic request details while the request is in flight; these appear only in short-lived
-          operational logs, not in the review itself.
+          You can browse the dashboard and search recipes without signing in. To send a review from the{" "}
+          <Link className="underline" href="/recipes">recipe search</Link> page, you must sign in with GitHub. We then
+          keep your GitHub name, your star rating (1–5), your comment (optional, up to 500 characters), the recipe
+          (its id, name and diet) and the time you sent the review. If you write a comment, we also keep its mood,
+          mood scores and key phrases. We never see your GitHub password.
+        </p>
+        <p>
+          Our logs record each stored review&apos;s message id, recipe id, rating, your GitHub name, the mood, the
+          number of key phrases and how many delivery attempts it took. The comment itself is not written to that log
+          line.
+        </p>
+        <p>
+          Signing in puts a sign-in cookie (AppServiceAuthSession) in your browser. It keeps you signed in and is set
+          by the sign-in feature of Azure Container Apps. We do not use it for advertising or tracking.
         </p>
       </section>
 
       <section className="space-y-1">
         <h2 className="text-xl font-semibold">Why we collect it</h2>
         <p>
-          The rating and comment let other visitors see what people think of a recipe. The recipe id, name and diet
-          attach the review to the right recipe. The timestamp lets the dashboard show the most recent reviews first
-          and lets us know when a log line can be deleted. The comment text is sent to Azure AI Language so the
-          dashboard can show its mood (positive, neutral, negative or mixed) and up to five key phrases — nothing
-          else is done with it. The IP address and request details in the logs exist only so we can debug problems
-          and notice misuse; we do not use them to identify or track visitors.
+          Your GitHub name shows who wrote a review and limits reviews to signed-in visitors. The rating and comment
+          tell other visitors what you thought. The recipe details attach the review to the right recipe, and the time
+          lets us show the newest reviews first. The mood and key phrases summarize the comment. The logs let us find
+          and fix problems and trace misuse. The cookie lets the site know you are signed in.
         </p>
       </section>
 
       <section className="space-y-1">
         <h2 className="text-xl font-semibold">Who sees it, and where it is stored</h2>
         <p>
-          Anyone visiting the dashboard or a recipe&apos;s page can see the star rating, the recipe name and diet,
-          the comment, its mood badge and its key phrases. Reviews are stored in our Cosmos DB account, in Azure&apos;s
-          Canada Central region. On its way there, each review passes briefly through an Azure Service Bus queue and
-          an Azure Function, both also in Canada Central and both in our course&apos;s Azure subscription — nobody
-          outside the team has access to either. Each comment&apos;s text is sent once, over an encrypted connection,
-          to our Azure AI Language resource (also Canada Central) to work out its mood and key phrases; Microsoft
-          does not keep a copy of the text after it answers. None of this data leaves Canada. Request logs and
-          errors are kept in the Application Insights resource for this project (Application Insights → Overview →
-          Workspace), which only the three of us and our instructor can open.
+          Anyone who visits the dashboard can see your GitHub name next to your review, with the rating, recipe,
+          comment, mood and key phrases.
+        </p>
+        <p>
+          Sign-in is handled by GitHub, a company in the United States, under GitHub&apos;s own privacy statement.
+          Our website runs in Azure&apos;s Canada Central region. Each review passes through our Service Bus queue and
+          Azure Function to our Cosmos DB database, all in Azure&apos;s West US 2 region, so your review and GitHub
+          name are stored in the United States. The function&apos;s logs are also kept in West US 2, in the Log
+          Analytics workspace linked to its Application Insights resource.
+        </p>
+        <p>
+          Comment text is sent over an encrypted connection to Microsoft&apos;s Azure AI Language service in Canada
+          Central to work out its mood and key phrases. Microsoft may keep that text for up to 48 hours to
+          troubleshoot the service.
         </p>
       </section>
 
       <section className="space-y-1">
         <h2 className="text-xl font-semibold">How long we keep it</h2>
         <p>
-          Reviews stay in Cosmos DB until we tear down the project&apos;s Azure resources at the end of the CPSY 300
-          course. Log lines, including any IP address they contain, follow the log workspace&apos;s own retention
-          period (30 days by default) and are deleted automatically after that, or sooner if we delete the resource
-          group first.
+          Reviews, including your GitHub name, stay in Cosmos DB until you ask us to delete them or we remove the
+          project&apos;s Azure resources at the end of the CPSY 300 course. Log lines are deleted automatically after
+          30 days.
         </p>
       </section>
 
       <section className="space-y-1">
         <h2 className="text-xl font-semibold">Your choices</h2>
         <p>
-          Because reviews are not tied to an account, we cannot look one up by your name. If you want a review you
-          wrote changed or deleted, email Allen John at{" "}
-          <a className="underline" href="mailto:allen.john@edu.sait.ca">allen.john@edu.sait.ca</a> with the recipe
-          name, the star rating, and roughly when you sent it, and we will find and remove it within a few days.
+          You do not have to sign in or send a review. You can sign out from the review page. To see, correct or delete
+          your reviews, or to ask any privacy question, contact Allen John at{" "}
+          <a className="underline" href="mailto:allen.john@edu.sait.ca">allen.john@edu.sait.ca</a> and give your
+          GitHub name. Log lines cannot be edited one at a time; they expire after 30 days.
         </p>
       </section>
 
       <section className="space-y-1">
         <h2 className="text-xl font-semibold">If something goes wrong</h2>
         <p>
-          If we discovered that review data had leaked, we would take the affected Azure resource offline, work out
-          what was exposed, and tell our course instructor and SAIT within 72 hours. Because reviews carry no sign-in
-          or contact details, the comment and rating text would be what was at risk, not anyone&apos;s identity; if
-          that changes in a future version of the site, we would also notify anyone we could identify as affected.
+          If review data leaked, we would first stop the leak by taking the affected service offline and replacing any
+          exposed keys or access. We would then work out what was exposed and whose it was, tell our instructor and
+          SAIT within 72 hours, and tell the affected people through their GitHub accounts what happened and what they
+          can do. Run as a business, if the leak posed a real risk of significant harm, we would also report it without
+          unreasonable delay to the Information and Privacy Commissioner of Alberta and, where PIPEDA applies, to the
+          Privacy Commissioner of Canada.
         </p>
       </section>
     </main>
